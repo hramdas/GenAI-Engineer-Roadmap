@@ -1,0 +1,552 @@
+
+<style>
+  :root {
+    --stage-0: #E1F5EE; --stage-0-dark: #085041; --stage-0-mid: #1D9E75; --stage-0-border: #0F6E56;
+    --stage-1: #E6F1FB; --stage-1-dark: #042C53; --stage-1-mid: #378ADD; --stage-1-border: #185FA5;
+    --stage-2: #EEEDFE; --stage-2-dark: #26215C; --stage-2-mid: #7F77DD; --stage-2-border: #534AB7;
+    --stage-3: #FAEEDA; --stage-3-dark: #412402; --stage-3-mid: #EF9F27; --stage-3-border: #854F0B;
+    --stage-4: #FAECE7; --stage-4-dark: #4A1B0C; --stage-4-mid: #D85A30; --stage-4-border: #993C1D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, sans-serif); }
+
+  .roadmap-wrap { width: 100%; padding: 0 0 2rem; }
+
+  .hero { padding: 1.5rem 1.25rem 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.25rem; }
+  .hero h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .hero p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  .tabs { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); margin: 0 0 1.25rem; padding: 0 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { font-size: 13px; padding: 8px 14px; cursor: pointer; border: none; background: none; color: var(--color-text-secondary); border-bottom: 2px solid transparent; white-space: nowrap; transition: all .15s; }
+  .tab:hover { color: var(--color-text-primary); }
+  .tab.active { color: var(--color-text-primary); font-weight: 500; border-bottom-color: var(--color-text-primary); }
+
+  .panel { display: none; padding: 0 1.25rem; }
+  .panel.active { display: block; }
+
+  /* OVERVIEW */
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .asset-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; }
+  .asset-card .label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .asset-card .val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .asset-card .sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .stage-timeline { position: relative; padding-left: 24px; }
+  .stage-timeline::before { content:''; position:absolute; left:6px; top:10px; bottom:10px; width:1px; background: var(--color-border-tertiary); }
+  .stage-row { position: relative; margin-bottom: 1rem; cursor: pointer; }
+  .stage-dot { position: absolute; left: -22px; top: 14px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--color-background-primary); }
+  .stage-block { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: .85rem 1rem; display: flex; align-items: center; gap: 12px; transition: border-color .15s; }
+  .stage-block:hover { border-color: var(--color-border-secondary); }
+  .stage-icon { font-size: 20px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .stage-meta { flex: 1; min-width: 0; }
+  .stage-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .stage-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .stage-badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; font-weight: 500; }
+  .nav-hint { font-size: 12px; color: var(--color-text-tertiary); text-align: center; margin-top: .5rem; }
+
+  /* TRANSFERABLE */
+  .transfer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+  .t-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; }
+  .t-card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .t-card-title i { font-size: 16px; }
+  .t-skill { font-size: 12px; color: var(--color-text-secondary); padding: 3px 0; display: flex; gap: 6px; align-items: flex-start; line-height: 1.4; }
+  .t-skill::before { content: '→'; color: var(--stage-0-mid); flex-shrink: 0; margin-top: 1px; }
+
+  /* STAGE DETAIL */
+  .stage-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .sdh-icon { font-size: 24px; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sdh-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .sdh-meta { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; display: flex; gap: 12px; }
+  .sdh-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }
+
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .6rem; display: flex; align-items: center; gap: 6px; }
+  .section-title i { font-size: 14px; }
+
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 1.25rem; }
+  .topic-pill { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: .6rem .8rem; font-size: 12px; color: var(--color-text-primary); line-height: 1.4; }
+  .topic-pill strong { display: block; font-weight: 500; margin-bottom: 2px; }
+  .topic-pill span { color: var(--color-text-secondary); font-size: 11px; }
+
+  .res-list { margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 6px; }
+  .res-item { display: flex; gap: 10px; align-items: flex-start; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: .65rem .9rem; }
+  .res-icon { font-size: 15px; color: var(--color-text-secondary); flex-shrink: 0; margin-top: 1px; }
+  .res-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .res-type { font-size: 11px; color: var(--color-text-secondary); }
+
+  .proj-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .proj-item { border-left: 3px solid var(--color-border-tertiary); padding: .65rem .9rem; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; background: var(--color-background-secondary); }
+  .proj-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+  .proj-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .proj-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .ptag { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+
+  .cert-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1.25rem; }
+  .cert-item { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--color-text-primary); padding: .6rem .9rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); }
+  .cert-item i { font-size: 16px; color: var(--color-text-secondary); }
+  .cert-item strong { font-weight: 500; }
+  .cert-item span { color: var(--color-text-secondary); margin-left: auto; font-size: 11px; }
+
+  .back-btn { font-size: 12px; color: var(--color-text-secondary); background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0 0 .75rem; }
+  .back-btn:hover { color: var(--color-text-primary); }
+
+  .industry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-bottom: 1.25rem; }
+  .ind-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: .85rem 1rem; }
+  .ind-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .ind-hot { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: var(--color-background-danger); color: var(--color-text-danger); font-weight: 500; }
+  .ind-skill { font-size: 11px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  .salary-bar-wrap { margin-bottom: 1.25rem; }
+  .salary-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .salary-label { font-size: 12px; color: var(--color-text-secondary); width: 120px; flex-shrink: 0; }
+  .salary-bar-bg { flex: 1; height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
+  .salary-bar { height: 6px; border-radius: 3px; transition: width .8s ease; }
+  .salary-val { font-size: 12px; color: var(--color-text-primary); font-weight: 500; width: 80px; text-align: right; }
+
+  .tip-box { background: var(--color-background-info); border: 0.5px solid var(--color-border-info); border-radius: var(--border-radius-md); padding: .75rem 1rem; font-size: 12px; color: var(--color-text-info); margin-bottom: 1rem; display: flex; gap: 8px; line-height: 1.5; }
+  .tip-box i { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+
+  .nav-stages { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .nav-stage-btn { font-size: 11px; padding: 4px 10px; border-radius: 999px; border: 0.5px solid var(--color-border-tertiary); background: none; cursor: pointer; color: var(--color-text-secondary); white-space: nowrap; }
+  .nav-stage-btn.active { font-weight: 500; }
+</style>
+
+<div class="roadmap-wrap">
+  <div class="hero">
+    <h1>GenAI Engineer Roadmap</h1>
+    <p>A 12–18 month structured path from Full Stack Developer to production-grade Generative AI Engineer — tailored to your Node.js / React / TypeScript background.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('overview')">Overview</button>
+    <button class="tab" onclick="showTab('transfer')">Your Head Start</button>
+    <button class="tab" onclick="showTab('stages')">Learning Path</button>
+    <button class="tab" onclick="showTab('industry')">Industry Demand</button>
+    <button class="tab" onclick="showTab('certs')">Certifications</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="panel-overview" class="panel active">
+    <div class="asset-grid">
+      <div class="asset-card"><div class="label">Timeline</div><div class="val">12–18</div><div class="sub">months to job-ready</div></div>
+      <div class="asset-card"><div class="label">Learning Stages</div><div class="val">5</div><div class="sub">beginner → principal</div></div>
+      <div class="asset-card"><div class="label">Hands-on Projects</div><div class="val">15+</div><div class="sub">portfolio-ready builds</div></div>
+      <div class="asset-card"><div class="label">Skills Transfer</div><div class="val">~65%</div><div class="sub">of your stack maps directly</div></div>
+    </div>
+
+    <div class="section-title"><i class="ti ti-map" aria-hidden="true"></i> Five-stage journey — click any stage</div>
+    <div class="stage-timeline">
+      <div class="stage-row" onclick="gotoStage(0)">
+        <div class="stage-dot" style="background:var(--stage-0-mid)"></div>
+        <div class="stage-block">
+          <div class="stage-icon" style="background:var(--stage-0);color:var(--stage-0-mid)">🧠</div>
+          <div class="stage-meta">
+            <div class="stage-title">Stage 1 — AI & ML Foundations</div>
+            <div class="stage-sub">Python basics, linear algebra intuition, ML concepts, prompt engineering</div>
+          </div>
+          <div class="stage-badge" style="background:var(--stage-0);color:var(--stage-0-dark)">0–2 mo</div>
+        </div>
+      </div>
+      <div class="stage-row" onclick="gotoStage(1)">
+        <div class="stage-dot" style="background:var(--stage-1-mid)"></div>
+        <div class="stage-block">
+          <div class="stage-icon" style="background:var(--stage-1);color:var(--stage-1-mid)">🔗</div>
+          <div class="stage-meta">
+            <div class="stage-title">Stage 2 — LLM APIs & RAG Systems</div>
+            <div class="stage-sub">OpenAI / Anthropic APIs, LangChain, vector databases, RAG pipelines</div>
+          </div>
+          <div class="stage-badge" style="background:var(--stage-1);color:var(--stage-1-dark)">2–5 mo</div>
+        </div>
+      </div>
+      <div class="stage-row" onclick="gotoStage(2)">
+        <div class="stage-dot" style="background:var(--stage-2-mid)"></div>
+        <div class="stage-block">
+          <div class="stage-icon" style="background:var(--stage-2);color:var(--stage-2-mid)">⚙️</div>
+          <div class="stage-meta">
+            <div class="stage-title">Stage 3 — Agents & Advanced Patterns</div>
+            <div class="stage-sub">Agentic systems, tool use, multi-agent orchestration, memory patterns</div>
+          </div>
+          <div class="stage-badge" style="background:var(--stage-2);color:var(--stage-2-dark)">5–9 mo</div>
+        </div>
+      </div>
+      <div class="stage-row" onclick="gotoStage(3)">
+        <div class="stage-dot" style="background:var(--stage-3-mid)"></div>
+        <div class="stage-block">
+          <div class="stage-icon" style="background:var(--stage-3);color:var(--stage-3-mid)">🚀</div>
+          <div class="stage-meta">
+            <div class="stage-title">Stage 4 — Production GenAI Engineering</div>
+            <div class="stage-sub">Observability, evals, cost control, security, MLOps for LLMs</div>
+          </div>
+          <div class="stage-badge" style="background:var(--stage-3);color:var(--stage-3-dark)">9–13 mo</div>
+        </div>
+      </div>
+      <div class="stage-row" onclick="gotoStage(4)">
+        <div class="stage-dot" style="background:var(--stage-4-mid)"></div>
+        <div class="stage-block">
+          <div class="stage-icon" style="background:var(--stage-4);color:var(--stage-4-mid)">🏗️</div>
+          <div class="stage-meta">
+            <div class="stage-title">Stage 5 — Architecture & Leadership</div>
+            <div class="stage-sub">Fine-tuning, multimodal, system design, GenAI architecture patterns</div>
+          </div>
+          <div class="stage-badge" style="background:var(--stage-4);color:var(--stage-4-dark)">13–18 mo</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-hint">Click any stage above for detailed topics, resources, and projects ↗</div>
+  </div>
+
+  <!-- TRANSFERABLE SKILLS -->
+  <div id="panel-transfer" class="panel">
+    <div class="tip-box"><i class="ti ti-bulb" aria-hidden="true"></i>You already have a massive advantage. About 65% of production GenAI engineering is the same software engineering you do today — APIs, databases, cloud, and system design. You're not starting from zero.</div>
+    <div class="transfer-grid">
+      <div class="t-card">
+        <div class="t-card-title"><i class="ti ti-api" aria-hidden="true"></i> REST APIs → LLM APIs</div>
+        <div class="t-skill">Calling OpenAI / Anthropic / Gemini APIs is identical to any REST call you write today</div>
+        <div class="t-skill">Streaming responses maps directly to SSE patterns you know</div>
+        <div class="t-skill">Rate limiting, retry logic, auth — same patterns</div>
+        <div class="t-skill">API versioning mindset transfers exactly</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-title"><i class="ti ti-database" aria-hidden="true"></i> Databases → Vector DBs</div>
+        <div class="t-skill">SQL / NoSQL thinking maps to understanding vector store indices</div>
+        <div class="t-skill">Pinecone, Qdrant, Weaviate have SDKs as clean as any ORM</div>
+        <div class="t-skill">Query optimization mindset: relevance vs. speed trade-offs</div>
+        <div class="t-skill">pgvector = just Postgres with a new column type</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-title"><i class="ti ti-brand-nodejs" aria-hidden="true"></i> Node.js → AI Orchestration</div>
+        <div class="t-skill">LangChain.js and LlamaIndex have first-class Node/TS SDKs</div>
+        <div class="t-skill">Async/await patterns are critical — you already think this way</div>
+        <div class="t-skill">Event-driven architecture maps to streaming LLM pipelines</div>
+        <div class="t-skill">Express / Fastify → serving inference endpoints</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-title"><i class="ti ti-brand-react" aria-hidden="true"></i> React → AI UI Patterns</div>
+        <div class="t-skill">Chat UIs, streaming text rendering, Markdown display</div>
+        <div class="t-skill">State management for conversation history</div>
+        <div class="t-skill">Vercel AI SDK works natively with React hooks</div>
+        <div class="t-skill">AI-powered product thinking — a rare combination</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-title"><i class="ti ti-cloud" aria-hidden="true"></i> Cloud & DevOps</div>
+        <div class="t-skill">Deploying inference endpoints on AWS Lambda / GCP Cloud Run</div>
+        <div class="t-skill">Docker experience maps directly to containerizing AI services</div>
+        <div class="t-skill">Environment management for API keys and model configs</div>
+        <div class="t-skill">CI/CD pipelines for eval-driven deployment</div>
+      </div>
+      <div class="t-card">
+        <div class="t-card-title"><i class="ti ti-tournament" aria-hidden="true"></i> System Design</div>
+        <div class="t-skill">RAG architecture = retrieval + generation pipeline design</div>
+        <div class="t-skill">Caching strategy for LLM responses (prompt caching)</div>
+        <div class="t-skill">Scalability thinking for variable inference latency</div>
+        <div class="t-skill">Microservices → AI service decomposition</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGES DETAIL -->
+  <div id="panel-stages" class="panel">
+    <div class="nav-stages">
+      <button class="nav-stage-btn active" onclick="showStage(0)" style="background:var(--stage-0);color:var(--stage-0-dark);border-color:var(--stage-0-border)">🧠 Stage 1</button>
+      <button class="nav-stage-btn" onclick="showStage(1)" style="">🔗 Stage 2</button>
+      <button class="nav-stage-btn" onclick="showStage(2)">⚙️ Stage 3</button>
+      <button class="nav-stage-btn" onclick="showStage(3)">🚀 Stage 4</button>
+      <button class="nav-stage-btn" onclick="showStage(4)">🏗️ Stage 5</button>
+    </div>
+    <div id="stage-content"></div>
+  </div>
+
+  <!-- INDUSTRY -->
+  <div id="panel-industry" class="panel">
+    <div class="tip-box"><i class="ti ti-trending-up" aria-hidden="true"></i>These are the skills appearing in 70%+ of GenAI Engineer job postings in 2025. Prioritize these when building your portfolio.</div>
+    <div class="section-title"><i class="ti ti-star" aria-hidden="true"></i> Most in-demand skills</div>
+    <div class="industry-grid">
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-robot" aria-hidden="true" style="color:var(--stage-2-mid)"></i> Agentic AI <span class="ind-hot">🔥 #1</span></div>
+        <div class="ind-skill">Tool use, function calling, ReAct, chain-of-thought, multi-agent systems (LangGraph, CrewAI, AutoGen). Most companies building AI in 2025 need agents.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-search" aria-hidden="true" style="color:var(--stage-1-mid)"></i> RAG Engineering <span class="ind-hot">🔥 #2</span></div>
+        <div class="ind-skill">Vector stores, chunking strategies, hybrid search, re-ranking, context window management, embedding models. Almost every enterprise AI product uses RAG.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-clipboard-check" aria-hidden="true" style="color:var(--stage-3-mid)"></i> LLM Evaluation <span class="ind-hot">🔥 #3</span></div>
+        <div class="ind-skill">Building eval pipelines, RAGAS, LangSmith, Braintrust. Senior roles increasingly require eval-driven development — ship with confidence, not vibes.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-eye" aria-hidden="true" style="color:var(--stage-0-mid)"></i> Observability</div>
+        <div class="ind-skill">LangFuse, LangSmith, Helicone — tracing, logging, cost tracking. Production GenAI without observability is flying blind.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-adjustments" aria-hidden="true" style="color:var(--stage-4-mid)"></i> Fine-tuning & PEFT</div>
+        <div class="ind-skill">LoRA, QLoRA, instruction tuning on open-source models (Llama, Mistral). Increasingly expected at senior levels, especially for domain-specific apps.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-lock" aria-hidden="true" style="color:var(--stage-4-mid)"></i> AI Safety & Security</div>
+        <div class="ind-skill">Prompt injection defense, PII handling, guardrails (Guardrails AI, LlamaGuard), responsible AI. Essential for enterprise and regulated industries.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-photo-ai" aria-hidden="true" style="color:var(--stage-2-mid)"></i> Multimodal AI</div>
+        <div class="ind-skill">Vision + text (GPT-4V, Claude 3), image generation (DALL-E, Stable Diffusion), audio/speech (Whisper, ElevenLabs). Growing fast in product roles.</div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-title"><i class="ti ti-brand-python" aria-hidden="true" style="color:var(--stage-0-mid)"></i> Python for AI</div>
+        <div class="ind-skill">LangChain, LlamaIndex, HuggingFace Transformers, FastAPI. Python is the lingua franca — you need professional-level comfort even as a JS engineer.</div>
+      </div>
+    </div>
+
+    <div class="section-title"><i class="ti ti-currency-dollar" aria-hidden="true"></i> Salary ranges — India market (GenAI roles, 2025)</div>
+    <div class="salary-bar-wrap">
+      <div class="salary-row"><div class="salary-label">Jr. AI Engineer</div><div class="salary-bar-bg"><div class="salary-bar" style="width:35%;background:var(--stage-0-mid)"></div></div><div class="salary-val">₹12–20 LPA</div></div>
+      <div class="salary-row"><div class="salary-label">Mid AI Engineer</div><div class="salary-bar-bg"><div class="salary-bar" style="width:55%;background:var(--stage-1-mid)"></div></div><div class="salary-val">₹20–40 LPA</div></div>
+      <div class="salary-row"><div class="salary-label">Sr. AI Engineer</div><div class="salary-bar-bg"><div class="salary-bar" style="width:75%;background:var(--stage-2-mid)"></div></div><div class="salary-val">₹40–80 LPA</div></div>
+      <div class="salary-row"><div class="salary-label">Staff / Principal</div><div class="salary-bar-bg"><div class="salary-bar" style="width:95%;background:var(--stage-4-mid)"></div></div><div class="salary-val">₹80–150+ LPA</div></div>
+    </div>
+  </div>
+
+  <!-- CERTS -->
+  <div id="panel-certs" class="panel">
+    <div class="tip-box"><i class="ti ti-info-circle" aria-hidden="true"></i>Certifications are secondary to portfolio projects in GenAI hiring. That said, cloud AI certs do open doors at enterprise companies. Prioritize in this order: projects → certs → courses.</div>
+    <div class="section-title"><i class="ti ti-certificate" aria-hidden="true"></i> Recommended certifications — priority order</div>
+    <div class="cert-list">
+      <div class="cert-item"><i class="ti ti-brand-google" aria-hidden="true"></i><div><strong>Google Professional ML Engineer</strong><div style="font-size:11px;color:var(--color-text-secondary)">Vertex AI, MLOps, model serving — high enterprise recognition</div></div><span>Priority 1</span></div>
+      <div class="cert-item"><i class="ti ti-brand-aws" aria-hidden="true"></i><div><strong>AWS Certified ML Specialty</strong><div style="font-size:11px;color:var(--color-text-secondary)">SageMaker, Bedrock, Rekognition — strong in AWS-heavy orgs</div></div><span>Priority 1</span></div>
+      <div class="cert-item"><i class="ti ti-brain" aria-hidden="true"></i><div><strong>DeepLearning.AI — LangChain for LLM Apps</strong><div style="font-size:11px;color:var(--color-text-secondary)">Andrew Ng's short courses — fast, practical, widely respected</div></div><span>Priority 2</span></div>
+      <div class="cert-item"><i class="ti ti-brain" aria-hidden="true"></i><div><strong>DeepLearning.AI — Building & Evaluating RAG</strong><div style="font-size:11px;color:var(--color-text-secondary)">RAGAS, eval pipelines — directly interview-relevant</div></div><span>Priority 2</span></div>
+      <div class="cert-item"><i class="ti ti-face-id" aria-hidden="true"></i><div><strong>HuggingFace NLP Course</strong><div style="font-size:11px;color:var(--color-text-secondary)">Free, authoritative, covers Transformers library deeply</div></div><span>Priority 3</span></div>
+      <div class="cert-item"><i class="ti ti-brand-azure" aria-hidden="true"></i><div><strong>Azure AI Engineer Associate (AI-102)</strong><div style="font-size:11px;color:var(--color-text-secondary)">Azure OpenAI, Cognitive Services — useful for Microsoft shops</div></div><span>Priority 3</span></div>
+      <div class="cert-item"><i class="ti ti-school" aria-hidden="true"></i><div><strong>Fast.ai — Practical Deep Learning</strong><div style="font-size:11px;color:var(--color-text-secondary)">Free, bottom-up approach, builds strong intuition</div></div><span>Optional</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const stages = [
+  {
+    id: 0,
+    icon: '🧠',
+    title: 'Stage 1 — AI & ML Foundations',
+    duration: '0–2 months',
+    difficulty: 'Beginner',
+    diffColor: 'var(--stage-0)',
+    diffTextColor: 'var(--stage-0-dark)',
+    goal: 'Build enough ML literacy to reason about AI systems and communicate with ML teams. Learn Python at a working level for AI tooling.',
+    topics: [
+      { name: 'Python for JS Engineers', sub: 'Syntax, numpy, pandas, Jupyter' },
+      { name: 'Linear Algebra Intuition', sub: 'Vectors, matrices, dot products' },
+      { name: 'Probability Basics', sub: 'Distributions, Bayes, entropy' },
+      { name: 'ML Fundamentals', sub: 'Supervised, unsupervised, evaluation' },
+      { name: 'Neural Network Basics', sub: 'Forward pass, backprop intuitively' },
+      { name: 'Transformer Architecture', sub: 'Attention, BERT, GPT at a high level' },
+      { name: 'Prompt Engineering', sub: 'Few-shot, CoT, system prompts' },
+      { name: 'LLM Concepts', sub: 'Tokenization, temperature, context window' },
+    ],
+    resources: [
+      { name: 'fast.ai — Practical Deep Learning', type: 'Free course · Build-first approach, excellent for engineers' },
+      { name: '3Blue1Brown — Neural Networks series', type: 'Free video · Best visual intuition builder available' },
+      { name: 'Andrej Karpathy — Neural Nets: Zero to Hero', type: 'Free video · Build a GPT from scratch in Python' },
+      { name: 'DeepLearning.AI — Prompt Engineering for Devs', type: 'Free short course · 2 hours, immediately practical' },
+      { name: 'Python Crash Course (Matthes)', type: 'Book · Best Python primer for experienced engineers' },
+    ],
+    projects: [
+      { name: 'Prompt Engineering Playground', desc: 'Build a Node.js/React app that lets you test different prompting strategies (zero-shot, few-shot, CoT) side-by-side and compare outputs across GPT-4 and Claude.', tags: ['Node.js', 'React', 'OpenAI API', 'Anthropic API'] },
+      { name: 'Text Classifier', desc: 'Classify support tickets or product reviews using both zero-shot LLM prompting and a fine-tuned HuggingFace model. Compare accuracy and cost.', tags: ['Python', 'HuggingFace', 'OpenAI'] },
+    ]
+  },
+  {
+    id: 1,
+    icon: '🔗',
+    title: 'Stage 2 — LLM APIs & RAG Systems',
+    duration: '2–5 months',
+    difficulty: 'Intermediate',
+    diffColor: 'var(--stage-1)',
+    diffTextColor: 'var(--stage-1-dark)',
+    goal: 'Build production-quality RAG pipelines and LLM-powered applications using the tools the industry actually uses. This is where your Node.js background becomes a superpower.',
+    topics: [
+      { name: 'OpenAI & Anthropic APIs', sub: 'Completions, streaming, functions' },
+      { name: 'LangChain.js / LlamaIndex', sub: 'Chains, retrievers, document loaders' },
+      { name: 'Embedding Models', sub: 'text-embedding-3, BGE, sentence-transformers' },
+      { name: 'Vector Databases', sub: 'Pinecone, Qdrant, Weaviate, pgvector' },
+      { name: 'RAG Pipeline Design', sub: 'Chunking, indexing, retrieval, generation' },
+      { name: 'Advanced RAG', sub: 'Hybrid search, re-ranking, HyDE, RAPTOR' },
+      { name: 'Context Window Management', sub: 'Summarization, compression, sliding window' },
+      { name: 'Vercel AI SDK', sub: 'React streaming, useChat, useCompletion' },
+    ],
+    resources: [
+      { name: 'DeepLearning.AI — LangChain for LLM Apps', type: 'Short course · Most practical RAG intro available' },
+      { name: 'DeepLearning.AI — Building & Evaluating RAG', type: 'Short course · RAGAS, eval-driven RAG development' },
+      { name: 'LangChain.js Documentation', type: 'Docs · Excellent for Node.js engineers specifically' },
+      { name: 'Pinecone Learning Center', type: 'Free · Deep dives on vector search, embeddings, RAG' },
+      { name: 'Full Stack LLM Bootcamp (FSDL)', type: 'Free video · End-to-end LLM app production engineering' },
+    ],
+    projects: [
+      { name: 'Personal Knowledge RAG', desc: 'Build a RAG system over your own Notion / Obsidian notes using pgvector + Postgres (same DB you already know). Full Node.js backend + React chat UI.', tags: ['Node.js', 'pgvector', 'OpenAI Embeddings', 'React'] },
+      { name: 'Multi-doc Q&A with Citations', desc: 'Upload PDFs, chunk and embed them, then build a Q&A interface that retrieves relevant passages and cites sources inline — like Perplexity for your docs.', tags: ['LangChain.js', 'Qdrant', 'React', 'Streaming'] },
+      { name: 'Semantic Search API', desc: 'Replace keyword search in an existing app with semantic vector search. Benchmark retrieval quality using a custom eval set and NDCG metric.', tags: ['Embeddings', 'Vector DB', 'TypeScript', 'Eval'] },
+    ]
+  },
+  {
+    id: 2,
+    icon: '⚙️',
+    title: 'Stage 3 — Agents & Advanced Patterns',
+    duration: '5–9 months',
+    difficulty: 'Advanced',
+    diffColor: 'var(--stage-2)',
+    diffTextColor: 'var(--stage-2-dark)',
+    goal: 'Design and build autonomous AI agents that can plan, use tools, and recover from errors. This is the most in-demand skill in GenAI engineering right now.',
+    topics: [
+      { name: 'Function Calling / Tool Use', sub: 'Structured outputs, tool schemas, MCP' },
+      { name: 'ReAct Pattern', sub: 'Reason + Act loops, scratchpads' },
+      { name: 'Memory Systems', sub: 'Short-term, long-term, episodic, semantic' },
+      { name: 'LangGraph', sub: 'Stateful agent graphs, cycles, checkpointing' },
+      { name: 'Multi-Agent Systems', sub: 'CrewAI, AutoGen, supervisor patterns' },
+      { name: 'Computer Use Agents', sub: 'Browser automation, tool-use agents' },
+      { name: 'Structured Outputs', sub: 'Pydantic, JSON mode, constrained decoding' },
+      { name: 'Agent Evaluation', sub: 'Trajectory eval, tool call accuracy, robustness' },
+    ],
+    resources: [
+      { name: 'DeepLearning.AI — AI Agents in LangGraph', type: 'Short course · LangGraph from the creators themselves' },
+      { name: 'DeepLearning.AI — Multi AI Agent Systems (CrewAI)', type: 'Short course · Practical multi-agent orchestration' },
+      { name: 'Anthropic — Model Context Protocol docs', type: 'Docs · MCP is becoming the standard tool-use protocol' },
+      { name: 'LangGraph Documentation + Examples', type: 'Docs · Best reference for stateful agentic systems' },
+      { name: '"Building LLM Powered Applications" (Valentina Alto)', type: 'Book · Comprehensive, production-focused' },
+    ],
+    projects: [
+      { name: 'Code Review Agent', desc: 'Agent that takes a GitHub PR URL, fetches the diff, analyzes code quality, security issues, and performance concerns, then posts a structured review comment.', tags: ['LangGraph', 'GitHub API', 'Tool Use', 'Node.js'] },
+      { name: 'Research Synthesis Agent', desc: 'Multi-agent system where a Planner agent breaks down a research question, Worker agents search and summarize sources, and a Critic agent evaluates the final report.', tags: ['CrewAI', 'Web Search', 'Multi-agent', 'Python'] },
+      { name: 'Customer Support Orchestrator', desc: 'Triage agent that classifies incoming support tickets, routes to specialist agents (billing, technical, returns), and knows when to escalate to a human.', tags: ['LangGraph', 'Memory', 'Tool Use', 'Eval'] },
+    ]
+  },
+  {
+    id: 3,
+    icon: '🚀',
+    title: 'Stage 4 — Production GenAI Engineering',
+    duration: '9–13 months',
+    difficulty: 'Senior',
+    diffColor: 'var(--stage-3)',
+    diffTextColor: 'var(--stage-3-dark)',
+    goal: 'Ship AI systems that are reliable, observable, secure, and cost-efficient in production. This is what separates engineers who build demos from those who build products.',
+    topics: [
+      { name: 'LLM Observability', sub: 'LangFuse, LangSmith, tracing, cost tracking' },
+      { name: 'Evaluation Frameworks', sub: 'RAGAS, Braintrust, G-Eval, human eval' },
+      { name: 'Prompt Management', sub: 'Versioning, A/B testing, prompt registries' },
+      { name: 'Cost Optimization', sub: 'Prompt caching, model routing, batching' },
+      { name: 'AI Security', sub: 'Prompt injection, jailbreaks, Guardrails AI' },
+      { name: 'Latency Optimization', sub: 'Streaming, speculative decoding, caching' },
+      { name: 'MLOps for LLMs', sub: 'CI/CD with evals, shadow deployments' },
+      { name: 'PII & Compliance', sub: 'Data anonymization, audit logging, GDPR' },
+    ],
+    resources: [
+      { name: 'LangSmith & LangFuse Documentation', type: 'Docs · Industry-standard observability tools for LLMs' },
+      { name: 'RAGAS Documentation', type: 'Docs · The standard eval framework for RAG systems' },
+      { name: '"Designing ML Systems" (Chip Huyen)', type: 'Book · Production ML engineering bible, highly applicable' },
+      { name: 'Anthropic Cookbook (GitHub)', type: 'Free · Production patterns, prompt caching, tool use examples' },
+      { name: 'DeepLearning.AI — LLMOps', type: 'Short course · CI/CD pipelines for LLM apps' },
+    ],
+    projects: [
+      { name: 'Eval-Driven RAG Improvement', desc: 'Take your Stage 2 RAG project, build a RAGAS evaluation suite, establish baselines, then systematically improve retrieval quality using data from your evals.', tags: ['RAGAS', 'LangSmith', 'RAG', 'Data Analysis'] },
+      { name: 'LLM Gateway Service', desc: 'Build an internal API gateway for LLM calls with: request logging, cost tracking per user/team, prompt caching, model routing based on complexity, and rate limiting.', tags: ['Node.js', 'Redis', 'LangFuse', 'TypeScript'] },
+      { name: 'AI-powered SaaS Feature', desc: 'Add a real AI feature to an existing or new SaaS app with full production requirements: streaming, error handling, cost controls, prompt versioning, and an eval pipeline.', tags: ['Full Stack', 'Production', 'Evals', 'Observability'] },
+    ]
+  },
+  {
+    id: 4,
+    icon: '🏗️',
+    title: 'Stage 5 — Architecture & Specialization',
+    duration: '13–18 months',
+    difficulty: 'Principal',
+    diffColor: 'var(--stage-4)',
+    diffTextColor: 'var(--stage-4-dark)',
+    goal: 'Design system-level AI architectures, specialize in high-impact areas (fine-tuning, multimodal, AI infrastructure), and develop the technical leadership skills of a principal AI engineer.',
+    topics: [
+      { name: 'Fine-tuning & PEFT', sub: 'LoRA, QLoRA, instruction tuning, RLHF' },
+      { name: 'Open-source Models', sub: 'Llama 3, Mistral, Phi, local inference' },
+      { name: 'Model Serving', sub: 'vLLM, Ollama, TGI, Triton, quantization' },
+      { name: 'Multimodal AI', sub: 'Vision-language, audio, video, generation' },
+      { name: 'GenAI System Design', sub: 'Architecture patterns, trade-off analysis' },
+      { name: 'AI Product Strategy', sub: 'Build vs. buy, model selection, ROI' },
+      { name: 'Synthetic Data', sub: 'Data generation for fine-tuning, distillation' },
+      { name: 'Research Literacy', sub: 'Reading papers, staying current with arXiv' },
+    ],
+    resources: [
+      { name: '"Hands-On Large Language Models" (Alammar & Grootendorst)', type: 'Book · Best hands-on LLM engineering book of 2024' },
+      { name: 'DeepLearning.AI — Finetuning LLMs', type: 'Short course · LoRA, instruction tuning, practical fine-tuning' },
+      { name: 'HuggingFace PEFT Documentation', type: 'Docs · Parameter-efficient fine-tuning techniques' },
+      { name: 'Andrej Karpathy — Let\'s reproduce GPT-2', type: 'Free video · Deep model architecture understanding' },
+      { name: 'arXiv + Papers With Code', type: 'Free · Stay current with weekly AI research' },
+    ],
+    projects: [
+      { name: 'Domain Fine-tuned Model', desc: 'Fine-tune Llama 3 or Mistral on a domain-specific dataset (legal, medical, code) using QLoRA. Evaluate against the base model on a custom benchmark. Deploy with Ollama.', tags: ['Python', 'LoRA', 'HuggingFace', 'vLLM'] },
+      { name: 'Multimodal Document Processor', desc: 'Build a pipeline that ingests PDFs with charts and images, uses vision models to extract insights from visuals, and combines them into a structured analysis report.', tags: ['Claude 3', 'GPT-4V', 'Multimodal', 'Node.js'] },
+      { name: 'End-to-End AI Product (Capstone)', desc: 'Design and build a complete AI-powered product: requirements → architecture doc → RAG + agents → fine-tuned model → eval pipeline → production deployment with monitoring.', tags: ['Full Stack', 'Fine-tuning', 'Production', 'Portfolio'] },
+    ]
+  }
+];
+
+let currentStage = 0;
+
+function renderStage(idx) {
+  const s = stages[idx];
+  const resIcons = ['ti-book', 'ti-video', 'ti-book', 'ti-book', 'ti-school'];
+  let html = `
+    <div class="stage-detail-header">
+      <div class="sdh-icon" style="background:${s.diffColor};font-size:22px">${s.icon}</div>
+      <div>
+        <div class="sdh-title">${s.title}</div>
+        <div class="sdh-meta">
+          <span><i class="ti ti-clock" aria-hidden="true"></i> ${s.duration}</span>
+          <span class="sdh-badge" style="background:${s.diffColor};color:${s.diffTextColor}">${s.difficulty}</span>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box"><i class="ti ti-target" aria-hidden="true"></i>${s.goal}</div>
+    <div class="section-title"><i class="ti ti-list-check" aria-hidden="true"></i> Core topics</div>
+    <div class="topic-grid">
+      ${s.topics.map(t => `<div class="topic-pill"><strong>${t.name}</strong><span>${t.sub}</span></div>`).join('')}
+    </div>
+    <div class="section-title"><i class="ti ti-books" aria-hidden="true"></i> Learning resources</div>
+    <div class="res-list">
+      ${s.resources.map((r, i) => `<div class="res-item"><i class="ti ${['ti-book','ti-player-play','ti-book','ti-book','ti-school','ti-file-text'][i]||'ti-link'} res-icon" aria-hidden="true"></i><div><div class="res-name">${r.name}</div><div class="res-type">${r.type}</div></div></div>`).join('')}
+    </div>
+    <div class="section-title"><i class="ti ti-code" aria-hidden="true"></i> Hands-on projects</div>
+    <div class="proj-list">
+      ${s.projects.map(p => `<div class="proj-item" style="border-left-color:${s.diffColor.replace('var(','').replace(')','')};border-left-color:${s.diffColor}"><div class="proj-name">${p.name}</div><div class="proj-desc">${p.desc}</div><div class="proj-tags">${p.tags.map(t=>`<span class="ptag">${t}</span>`).join('')}</div></div>`).join('')}
+    </div>
+  `;
+  document.getElementById('stage-content').innerHTML = html;
+}
+
+function showStage(idx) {
+  currentStage = idx;
+  document.querySelectorAll('.nav-stage-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+    const s = stages[i];
+    if (i === idx) {
+      b.style.background = s.diffColor;
+      b.style.color = s.diffTextColor;
+      b.style.borderColor = s.diffTextColor;
+    } else {
+      b.style.background = '';
+      b.style.color = '';
+      b.style.borderColor = '';
+    }
+  });
+  renderStage(idx);
+}
+
+function gotoStage(idx) {
+  showTab('stages');
+  setTimeout(() => showStage(idx), 50);
+}
+
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const tabs = ['overview','transfer','stages','industry','certs'];
+  const tabIdx = tabs.indexOf(name);
+  document.querySelectorAll('.tab')[tabIdx].classList.add('active');
+}
+
+showStage(0);
+</script>
